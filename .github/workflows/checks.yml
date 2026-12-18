@@ -20,7 +20,8 @@ jobs:
           persist-credentials: false
       - name: Check template files
         run: |
-          for file in AGENTS.md CLAUDE.md SPEC.md scripts/check.sh; do
+          for file in AGENTS.md CLAUDE.md PROJECT.md SPEC.md scripts/check.sh \
+              .github/ISSUE_TEMPLATE/{feature,bug}.yml .github/pull_request_template.md; do
             test -s "$file" || exit 1
           done
           bash -n scripts/check.sh

@@ -1,12 +1,16 @@
 # Von der Idee zum geprüften Pull Request
 
-Ein Repo, ein Claude-Projekt, ein ChatGPT-Projekt. Du wechselst von Hand zwischen beiden. GitHub hält Spec, Code und Checks zusammen. Keine eigenen Webhooks, KI-Aufrufe aus Actions, API-Schlüssel oder automatischen Merges.
+Ein Repo, ein Claude-Projekt und ein Codex-Cloud-Chat pro Aufgabe. Du übergibst jeweils den Issue- oder PR-Link. Ein zusätzliches ChatGPT-Projekt und ein eigener Server sind optional. GitHub hält Spec, Code und Checks zusammen. Keine eigenen Webhooks, KI-Aufrufe aus Actions, API-Schlüssel oder automatischen Merges.
 
 **Einmal am Original** unter [Settings → General](https://github.com/JulianLeQuack/sdd-template-v4/settings) **Template repository** aktivieren. Vor der ersten Ableitung prüfen, dass alle Dateien auf main liegen.
+
+**Kurzablauf** · Claude fragt nach → du bestätigst das Issue → Codex baut und testet im PR → Claude prüft denselben Stand → du mergst.
 
 ## 1 · Repo erstellen
 
 Im Original **Use this template → Create a new repository** wählen, nur den Standardbranch übernehmen und Sichtbarkeit bewusst wählen. Für eigene Ideen empfiehlt sich privat. Prüfe im neuen Repo, dass [.github/workflows/checks.yml](.github/workflows/checks.yml), Dependabot und scripts/check.sh vorhanden sind. Spätere Änderungen am Template kommen nicht automatisch an.
+
+Unter **Settings → General → Features** die Option **Issues** aktivieren. Nach Übernahme auf den Standardbranch erscheinen unter **Issues → New issue** die Formulare [Feature](.github/ISSUE_TEMPLATE/feature.yml) und [Fehler](.github/ISSUE_TEMPLATE/bug.yml). GitHub lädt beim Erstellen eines PRs die [PR-Vorlage](.github/pull_request_template.md). Bei automatisch erstellten PRs die Beschreibung gegebenenfalls von Hand ergänzen.
 
 ## 2 · GitHub Free je Repo einrichten
 
@@ -89,50 +93,78 @@ Mit **0** bleibt der PR Pflicht. Du kannst deinen eigenen PR nicht selbst genehm
 
 Mehr dazu in der [GitHub-Dokumentation zu Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets).
 
-## 3 · Claude plant
+## 3 · Claude fragt nach und plant ein Issue
 
-Erstelle in Claude ein Projekt mit dem Repo-Namen. Füge das Repo als Projektwissen hinzu, sofern verfügbar. Beschränke GitHub-Zugriff auf dieses Repo. Alternativ lade nur [CLAUDE.md](CLAUDE.md), [SPEC.md](SPEC.md) und relevante Dateien hoch. Verwende den folgenden Satz als Projektanweisung.
+Erstelle ein Claude-Projekt für das Repo. Beschränke den GitHub-Zugriff auf dieses Projekt. Nutze als Projektanweisung:
 
-> Folge CLAUDE.md. Frage bei Lücken nach. Antworte knapp auf Deutsch.
+> Folge CLAUDE.md. Plane und prüfe auf Deutsch. Stelle zuerst Rückfragen und warte auf meine Antworten. Überlasse die Implementierung Codex.
 
-Starte mit diesem Auftrag.
+**Erster Auftrag**
 
-> Ich möchte … für … . Kläre offene Fragen und liefere die vollständige SPEC.md mit Tests und Abnahmekriterien zur Freigabe.
+> Ich möchte … für … . Kläre meine Wünsche und entwirf ein Feature-Issue mit Abnahmekriterien. Noch nichts programmieren.
 
-Prüfe Umfang, Datenzugriffe und Nutzerwege. Gib den Text bewusst frei und kopiere ihn einmal zu GPT. Bei späteren Änderungen reicht der freigegebene Unterschied.
+Claude fragt bei Projektstart und wesentlichen Erweiterungen in Runden mit höchstens drei Fragen nach. Entscheide über Ziel, wichtigsten Nutzerweg, Grenzen und offene Produktfragen. Lass dir bestätigte Wünsche und Vorschläge getrennt zeigen.
 
-## 4 · GPT setzt um
+1. Übernimm den Entwurf unter **Issues → New issue → Feature**. Für Fehler wähle **Fehler** und ergänze Schritte, Umgebung, Ist, Soll und Regressionstest. Ein Issue pro unabhängig abnehmbarer Änderung.
+2. Prüfe jede ID. Beispiel für A1 — Bei leerer Liste auf „Speichern“ klicken. Die App zeigt einen Hinweis und legt keinen Eintrag an. Automatisch den leeren Fall testen und zusätzlich den Nutzerweg ausprobieren.
+3. Sobald die Anforderungen stimmen, kommentiere selbst **FREIGEGEBEN für die Umsetzung gemäß aktuellem Issue-Text**. Bei fachlichen Änderungen erneut bestätigen. Die Freigabe gilt für den beschriebenen Umfang.
 
-Erstelle ein ChatGPT-Projekt gleichen Namens. Verbinde das Repo über GitHub oder gib die relevanten Dateien mit. Projektanweisung für GPT:
+### Was bleibt über Chats hinweg erhalten?
 
-> Folge AGENTS.md. Nutze nur die freigegebene Spec. Melde fehlende Zugriffe sofort.
+| Ort | Inhalt |
+| --- | --- |
+| [PROJECT.md](PROJECT.md) | Ziel, Grenzen und bestätigte Grundentscheidungen mit Begründung |
+| [SPEC.md](SPEC.md) | Gültiges Verhalten, stabile Kriterien-IDs und Testbefehle |
+| [CLAUDE.md](CLAUDE.md) und [AGENTS.md](AGENTS.md) | Rollen für Planung, Review und Umsetzung |
+| Issue | Geplante Änderung, Testplan und deine Freigabe |
+| PR | Umsetzung, Tests, Befunde und Abnahme |
 
-Ein Projektchat mit Repo-Kontext hat nicht automatisch Schreibzugriff oder eine VM. Wähle für den Auftrag in Codex Cloud das neue Repo und eine isolierte Umgebung. Übernimm den Auftrag manuell, falls der Projektchat ihn nicht starten kann. Gib nur benötigte Paketquellen frei.
+Aktualisiere den Projektkontext vor jeder Übergabe. Ohne GitHub-Zugriff kopierst du die relevanten Dateien, den Issue-Text samt Freigabe oder den Review-Bericht in den jeweiligen Chat. Halte wichtige Entscheidungen im Repo fest. Neue Chats kennen frühere Gespräche nicht zuverlässig.
 
-> Setze diese freigegebene Spec nach AGENTS.md in einem PR um. Baue und starte die App in der Cloud, teste die Nutzerwege und liefere PR-Link, Commit-SHA und kurze Belege. [Spec einfügen]
+## 4 · Codex baut und testet
 
-Falls Codex nur einen Entwurf liefert, prüfe den Diff und wähle **Create PR**. Prüfe Änderungen an Workflows vor Ausführung besonders sorgfältig. Falls ein Connector keine Workflow-Dateien schreiben darf, übernimm den geprüften Diff im GitHub-Editor auf demselben Branch.
+Wähle in Codex Cloud das Repo und den Standardbranch als Ausgangspunkt. Nutze eine isolierte Umgebung mit Testdaten und nur nötigen Paketquellen. Codex liest AGENTS.md im ausgecheckten Repo. Starte für jedes Feature oder jeden Bug einen eigenen Chat.
+
+> Implementiere Issue #8 gemäß AGENTS.md. Baue und teste in der Cloud. Erstelle einen PR mit Closes #8.
+
+Ersetze die Beispielnummern durch deine eigenen. Codex aktualisiert PROJECT.md und SPEC.md im selben PR wie den Code. Beim ersten App-PR ersetzt Codex auch das absichtlich fehlschlagende Prüfskript durch echte Tests und ggf. einen Build. Prüfe Workflow-Änderungen vor der Ausführung. Fehlen Schreibrechte, übernimm den geprüften Diff auf demselben Feature-Branch.
+
+**Ein Issue, ein PR.** Ein Draft zeigt laufende Arbeit und lässt bereits Checks laufen. Nutze ihn, wenn verfügbar. Sonst genügt ein normaler PR, den du erst nach der Abnahme mergst. Prüfe in der Beschreibung die eigene Zeile `Closes #8` und das Ziel `main` bzw. den Standardbranch. GitHub schließt das verknüpfte Issue beim Merge. Bei reiner Wartung wie Dependabot ist kein künstliches Issue nötig.
+
+Nach dem eigenen Test **Ready for review** wählen. Falls der Pflichtcheck noch fehlt, jetzt unter Settings das Ruleset aus Schritt 2 vervollständigen.
 
 ## 5 · Claude prüft unabhängig
 
-Aktualisiere den Projektkontext. Ein Snapshot von main enthält den PR nicht. Kopiere PR-Link, Branch und aktuellen Head-SHA aus GitHub. Nutze für die Ausführung Claude Code im Web mit diesem Repo, soweit in deinem Pro-Konto verfügbar. Übergib bei getrennter Sitzung den Auftrag und die bestätigte Spec.
+Gib Claude den PR-Link, Branch und aktuellen Head-SHA aus dem PR. Ein Snapshot von main enthält die Änderungen noch nicht. Verwende für die Ausführung eine frische Claude-Code-Cloud-Sitzung, sofern im Konto verfügbar.
 
-> Prüfe [PR] auf [Branch] bei [SHA] nach CLAUDE.md. Baue frisch, starte selbst und teste alle Nutzerwege. Liefere Befunde oder AKZEPTIERT mit SHA.
+> Prüfe PR #9 auf [Branch] bei [SHA] gegen Issue #8 nach CLAUDE.md. Baue frisch, starte selbst und teste die Nutzerwege. Liefere den Review-Kommentar.
 
-Fehlen Cloud-Zugang, Browser, Laufzeit oder Abo-Kontingent, bleibt die Prüfung **BLOCKIERT**. Warte auf das Kontingent oder führe die fehlenden Schritte selbst aus und kennzeichne sie als manuell. Das ist keine unabhängige Cloud-Abnahme durch Claude. Keine kostenpflichtigen Extras aktivieren.
+Halte das Ergebnis **als Kommentar im PR** fest. Kopiere es bei fehlendem Schreibzugriff selbst hinein. Beispiel:
 
-## 6 · Fehler beheben
+```text
+FEHLER · SHA <vollständiger PR-Head>
+Build und Tests · bash scripts/check.sh erfolgreich
+A1 · Leere Liste speichern → erwartet Hinweis, tatsächlich leerer Eintrag
+Schwere · hoch · Beleg <Testausgabe oder Screenshot ohne private Daten>
+```
 
-Halte den kurzen Bericht als PR-Kommentar fest, ohne vertrauliche Logs. Gib Codex nur die offenen Befunde.
+**AKZEPTIERT** gilt nur für den geprüften Commit bei vollständigem Erfolg. **FEHLER** erfordert einen Fix. **BLOCKIERT** bedeutet, dass eine Pflichtprüfung fehlt, etwa wegen Abo-Limit, fehlender VM oder echtem Gerät. Warte auf verfügbares Kontingent oder dokumentiere vereinbarte manuelle Gerätetests selbst. Offene Pflichtprüfungen verhindern die Abnahme. Aktiviere keine kostenpflichtigen Extras.
 
-> Behebe [Befunde] im selben PR, ergänze Regressionstests und wiederhole Build und Nutzerwege. Nenne neuen SHA und Ergebnisse.
+## 6 · Codex behebt Befunde
 
-Wiederhole Schritt 5 für den neuen Stand. Bei unklarer Spec entscheidest du vor dem nächsten Fix.
+Im bisherigen Codex-Chat:
+
+> Behebe die offenen Befunde in PR #9, ergänze Regressionstests und teste erneut. Aktualisiere denselben PR und nenne den neuen SHA.
+
+Bei geändertem Umfang zuerst das Issue klären. Nach jedem neuen Commit, auch nach einem Branch-Update, Schritt 5 wiederholen.
 
 ## 7 · Du mergst
 
-- [ ] Aktueller PR-Head entspricht Claudes **AKZEPTIERT**-SHA.
-- [ ] **verify** und weitere eingerichtete Checks sind grün. Tests und Build sind tatsächlich enthalten.
-- [ ] Keine offenen Fehler, keine unerwarteten Rechte oder Secrets. Kritische Nutzerwege bei Bedarf selbst ausprobiert.
+- [ ] Issue und Freigabe stimmen mit der Umsetzung überein. Die PR-Beschreibung verknüpft das richtige Issue.
+- [ ] Der aktuelle PR-Head entspricht Claudes **AKZEPTIERT**-SHA im PR-Kommentar.
+- [ ] **verify** und weitere Pflichtchecks sind grün. Tests und ggf. Build sind wirklich enthalten.
+- [ ] Keine offenen Fehler, ungeklärten Diskussionen, unerwarteten Rechte oder Secrets.
 
-Dann **Squash and merge** und Branch löschen. Claudes Urteil im Chat ist keine formale GitHub-Freigabe. Für die nächste Funktion beide Projekte aktualisieren und bei Schritt 3 weiterarbeiten.
+Wähle **Squash and merge**, prüfe das geschlossene Issue und lösche den Feature-Branch. Für die nächste Änderung beginne bei Schritt 3.
+
+**Grenzen der Automatisierung** · Formulare, PR-Beschreibung, Kommentare und Issue-Verknüpfung funktionieren mit GitHub Free. Der bestehende Linux-Job prüft zusätzlich die Vorlagendateien auf Vorhandensein und Inhalt ungleich null Bytes. Deine Freigabe, Claudes Abnahme und die Qualität der Tests kontrollierst du selbst. Dafür gibt es keinen zusätzlichen Workflow, Bot oder Webhook.
