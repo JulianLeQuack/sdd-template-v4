@@ -20,7 +20,7 @@ Im Original **Use this template → Create a new repository** wählen, nur den S
 
 **Was läuft?** Jeder PR, auch von Dependabot, startet einen Standard-Linux-Job mit zehn Minuten Zeitlimit. Neue Läufe ersetzen veraltete desselben PRs. Kein zusätzlicher Push-Lauf, keine hochgeladenen Artefakte. Öffentliche Repos nutzen kostenlose Standard-Runner. Bei privaten Repos vorab [Kontingent und Abrechnung](https://docs.github.com/en/billing/concepts/product-billing/github-actions) prüfen. Das YAML allein garantiert keine Kostengrenze.
 
-**Erster Funktionstest** unter Actions → Checks → Run workflow auf main. Im Original prüft der manuelle Lauf nur Dateien und Shell-Syntax. Im abgeleiteten Repo ist Rot bis zur Einrichtung beabsichtigt. Erst die freigegebene Spec und echte Projektbefehle ersetzen die beiden Sperren. GitHub kann deine fachliche Freigabe nicht überprüfen.
+**Erster Funktionstest** unter Actions → Checks → Run workflow auf main. Im Original prüfen PRs und manuelle Läufe nur Dateien und Shell-Syntax. Im abgeleiteten Repo ist Rot bis zur Einrichtung beabsichtigt. Erst die freigegebene Spec und echte Projektbefehle ersetzen die beiden Sperren. GitHub kann deine fachliche Freigabe nicht überprüfen.
 
 ## 3 · Claude plant
 

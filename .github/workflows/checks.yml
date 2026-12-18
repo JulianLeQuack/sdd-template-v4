@@ -25,7 +25,8 @@ jobs:
           done
           bash -n scripts/check.sh
       - name: Verify acceptance plan and run project checks
-        if: github.event_name == 'pull_request' || github.repository != 'JulianLeQuack/sdd-template-v4'
+        # Only the original template has no application to test.
+        if: github.repository_id != '1502024588'
         run: |
           if grep -q 'SPEC_PENDING' SPEC.md; then
             echo "::error::SPEC.md zuerst ausfüllen und freigeben."
