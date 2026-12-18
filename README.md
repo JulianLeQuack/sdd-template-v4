@@ -22,6 +22,73 @@ Im Original **Use this template → Create a new repository** wählen, nur den S
 
 **Erster Funktionstest** unter Actions → Checks → Run workflow auf main. Im Original prüfen PRs und manuelle Läufe nur Dateien und Shell-Syntax. Im abgeleiteten Repo ist Rot bis zur Einrichtung beabsichtigt. Erst die freigegebene Spec und echte Projektbefehle ersetzen die beiden Sperren. GitHub kann deine fachliche Freigabe nicht überprüfen.
 
+### Tutorial · main mit einem Branch Ruleset schützen
+
+**Aktiviere Require status checks to pass** im öffentlichen Template und in jedem öffentlichen Folgeprojekt. Die Workflow-Dateien werden kopiert, Rulesets musst du pro Repo neu einrichten. Ein Branch Ruleset reicht aus. Eine zusätzliche klassische Branch Protection Rule ist dafür überflüssig.
+
+| GitHub Free | Öffentlich | Privat |
+| --- | --- | --- |
+| Branch Rulesets und klassische Branch Protection | Kostenlos | Upgrade nötig |
+| Erfolgreiche Checks vor dem Merge erzwingen | Ja | Selbst kontrollieren |
+| Actions auf Standard-Runnern | Kostenlos | 2.000 Minuten pro Monat je Konto, darüber ggf. kostenpflichtig |
+| Dependabot Alerts und Security Updates | Ja | Ja |
+| CodeQL über GitHub Code Scanning und Secret Scanning für das ganze Repo | Kostenlos verfügbar | Im persönlichen Free-Tarif nicht enthalten |
+
+Vertrauliche Projekte privat lassen und die Merge-Checkliste in Schritt 7 manuell anwenden.
+
+**1. Ruleset anlegen**
+
+Öffne **Settings → Rules → Rulesets → New ruleset → New branch ruleset**. Erlaube für den empfohlenen Squash-Merge vorher unter **Settings → General → Pull Requests** die Option **Allow squash merging**.
+
+| Einstellung | Empfehlung |
+| --- | --- |
+| Ruleset name | `Protect main` |
+| Enforcement status | Active |
+| Bypass list | Leer lassen |
+| Target branches → Add target | Include default branch (normalerweise `main`) |
+| Restrict creations / Restrict updates | Beide aus |
+| Restrict deletions | Ein |
+| Require linear history | Ein bei Squash- oder Rebase-Merges |
+| Require deployments to succeed / Require signed commits | Beide aus |
+| Require a pull request before merging | Ein |
+| Require status checks to pass | Ein |
+| Block force pushes | Ein |
+| Require code scanning results | Vorerst aus |
+
+**2. Pull Requests für Soloentwicklung konfigurieren**
+
+Klappe **Require a pull request before merging** auf.
+
+| Einstellung | Empfehlung |
+| --- | --- |
+| Required approvals | **0** |
+| Dismiss stale pull request approvals | Aus |
+| Require review from Code Owners | Aus |
+| Require approval of the most recent reviewable push | Aus |
+| Require conversation resolution before merging | Ein |
+
+Mit **0** bleibt der PR Pflicht. Du kannst deinen eigenen PR nicht selbst genehmigen. Claudes Abnahme im Chat zählt bei GitHub nicht als Review. Eine vorgeschriebene zweite Stimme könnte dich deshalb blockieren.
+
+**3. Den Pflichtcheck auswählen**
+
+1. Unter **Require status checks to pass → Add checks** nach `verify` suchen. Das ist der Job im Workflow **Checks**. Wenn angeboten, **GitHub Actions** als Quelle wählen.
+2. Fehlt der Eintrag, lass den Job zuerst erfolgreich laufen. Im Original genügt der manuelle Funktionstest. Im neuen Projekt erledigst du zunächst Schritte 3 und 4 unten und kehrst nach dem ersten grünen PR-Lauf **vor dem Merge** hierher zurück.
+3. **Require branches to be up to date before merging** einschalten. **Do not require status checks on creation** ebenfalls einschalten, falls angeboten.
+4. Mit **Create** oder **Save changes** speichern. Prüfe im offenen PR, ob `verify` als **Required** erscheint.
+
+**4. Vor dem Merge prüfen**
+
+| Situation | Ergebnis ohne Bypass |
+| --- | --- |
+| Direkter Push auf main, Force-Push oder Löschen von main | Blockiert |
+| Pflichtcheck läuft, fehlt oder scheitert, etwa bei einem eingebundenen Build | Merge blockiert |
+| PR-Branch liegt hinter main | Branch aktualisieren und Checks erneut abwarten |
+| Offene Review-Diskussion im PR | Erst klären und als gelöst markieren |
+| Alle GitHub-Regeln erfüllt, Claude hat noch nicht zugestimmt | Technisch möglich. Warte auf die Abnahme für den aktuellen SHA. |
+| Alle Regeln erfüllt und Claude hat denselben SHA akzeptiert | Du kannst mergen. |
+
+Mehr dazu in der [GitHub-Dokumentation zu Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets).
+
 ## 3 · Claude plant
 
 Erstelle in Claude ein Projekt mit dem Repo-Namen. Füge das Repo als Projektwissen hinzu, sofern verfügbar. Beschränke GitHub-Zugriff auf dieses Repo. Alternativ lade nur [CLAUDE.md](CLAUDE.md), [SPEC.md](SPEC.md) und relevante Dateien hoch. Verwende den folgenden Satz als Projektanweisung.
