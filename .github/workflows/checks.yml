@@ -1,0 +1,34 @@
+name: Checks
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check template files
+        run: |
+          for file in AGENTS.md CLAUDE.md SPEC.md scripts/check.sh; do
+            test -s "$file" || exit 1
+          done
+          bash -n scripts/check.sh
+      - name: Verify acceptance plan and run project checks
+        if: github.event_name == 'pull_request' || github.repository != 'JulianLeQuack/sdd-template-v4'
+        run: |
+          if grep -q 'SPEC_PENDING' SPEC.md; then
+            echo "::error::SPEC.md zuerst ausfüllen und freigeben."
+            exit 1
+          fi
+          bash scripts/check.sh
