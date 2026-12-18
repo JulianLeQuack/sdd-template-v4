@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check template files
@@ -25,7 +25,8 @@ jobs:
           done
           bash -n scripts/check.sh
       - name: Verify acceptance plan and run project checks
-        if: github.event_name == 'pull_request' || github.repository != 'JulianLeQuack/sdd-template-v4'
+        # Only the original template has no application to test.
+        if: github.repository_id != '1502024588'
         run: |
           if grep -q 'SPEC_PENDING' SPEC.md; then
             echo "::error::SPEC.md zuerst ausfüllen und freigeben."
